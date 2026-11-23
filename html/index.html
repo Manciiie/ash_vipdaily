@@ -148,6 +148,12 @@
             }).then((r) => r.json()).catch(() => null);
         }
 
+        // Après une action, le serveur ne renvoie plus la liste des jours : on garde celle reçue à l'ouverture
+        function fusionner(nouveau) {
+            if (!nouveau.recompenses && etat) nouveau.recompenses = etat.recompenses;
+            return nouveau;
+        }
+
         function texte(id, valeur) {
             const e = $(id);
             if (e) e.textContent = valeur ?? '—';
@@ -359,7 +365,7 @@
             const [reponse] = await Promise.all([envoyer('action', { type: 'recuperer' }), attendre(900)]);
             enCours = false;
             if (reponse && reponse.ok && reponse.etat) {
-                etat = reponse.etat;
+                etat = fusionner(reponse.etat);
                 revelation = reponse.etat.revelation || null;
             }
             rendre();
@@ -371,7 +377,7 @@
             const reponse = await envoyer('action', { type: 'legendaire' });
             bouton.disabled = false;
             if (reponse && reponse.ok && reponse.etat) {
-                etat = reponse.etat;
+                etat = fusionner(reponse.etat);
                 const r = etat.revelationLegendaire;
                 if (r) {
                     texte('voile-gain', r.montant ? argent(r.montant) : 'Objets');

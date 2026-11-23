@@ -11,7 +11,8 @@ Cycle de 31 jours : ouvrir chaque jour fait avancer la série. Paliers aux jours
    set ash_vipdaily_webhook "https://discord.com/api/webhooks/..."   # optionnel
    ensure ash_vipdaily
    ```
-3. Dans `config.lua` : `Config.Recompenses`, `Config.Pnj`. Le rôle VIP Discord est lu par `ash_newplayers` (`Config.Vip.Ressource`),
+3. Régler `config.lua` (PNJ, notifications : fichier envoyé aux joueurs) et `config_serveur.lua`
+   (récompenses, VIP, rangs, défis, montants : chargé par le serveur seulement, jamais envoyé aux joueurs). Le rôle VIP Discord est lu par `ash_newplayers` (`Config.Vip.Ressource`),
    avec ses convars `wan_discord_*` : rien à régler ici.
 
 La table `ash_vipdaily_joueurs` se crée toute seule, et les colonnes de la v2.0.0 sont ajoutées automatiquement
@@ -32,7 +33,7 @@ La table `ash_vipdaily_joueurs` se crée toute seule, et les colonnes de la v2.0
   Chaque défi réussi donne une **clé** (et un bouclier pour le palier).
 - **Coffre légendaire** (`Config.CoffreLegendaire`) : s'ouvre auprès du PNJ avec 3 clés.
 
-Le temps de jeu du défi « Jouer 3 h » est compté pour les comptes qui ont déjà ouvert au moins un coffre, enregistré
+Le temps de jeu du défi « Jouer 3 h » part du personnage chargé. Il est compté pour les comptes qui ont déjà ouvert au moins un coffre, enregistré
 toutes les 10 minutes et à la déconnexion.
 
 ## Utilisation
@@ -62,6 +63,11 @@ Hors ash_newplayers : statut mis en cache 10 min pour l'affichage, revérifié s
 - Un seul coffre par jour et par compte (licence Rockstar), quel que soit le nombre de personnages,
   garanti en base (requête atomique). Mise à jour depuis la v1.3.0 : les lignes de tous les personnages du compte (tables `players` / `users`)
   sont fusionnées à la première connexion (dernière récupération et série du plus récent, totaux additionnés).
+- Un seul coffre par jour et par compte Discord : un même rôle VIP ne sert pas à deux comptes Rockstar le même jour.
+- Demande impossible depuis l'interface normale (coffre demandé loin du PNJ, action inconnue, second compte sur le même
+  Discord) : ligne rouge en console et log Discord « Demande suspecte », sans expulsion automatique.
+- Une erreur de l'inventaire ou du framework pendant la remise vaut un refus : le jour ou les clés sont rendus.
+- Jours comptés au calendrier : le changement d'heure ne casse pas les séries.
 - Défis validés une seule fois par semaine, clés retirées en base avant l'ouverture du coffre légendaire (rendues si rien n'est remis).
 - Inventaire plein sur le premier item, ou rien de versé : rien n'est perdu, le jour (ou les clés) n'est pas consommé.
 - Discord indisponible au moment d'ouvrir : message clair au joueur, avertissement en console.

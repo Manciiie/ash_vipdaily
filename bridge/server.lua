@@ -122,7 +122,7 @@ function Bridge.AddItem(source, item, quantite)
     if quantite <= 0 or type(item) ~= 'string' then return false end
 
     if demarree('qs-inventory') then
-        return exports['qs-inventory']:AddItem(source, item, quantite) ~= false
+        return exports['qs-inventory']:AddItem(source, item, quantite) == true   -- nil = refus (quantité invalide)
     elseif demarree('ox_inventory') then
         if not exports.ox_inventory:CanCarryItem(source, item, quantite) then return false end
         return exports.ox_inventory:AddItem(source, item, quantite) == true

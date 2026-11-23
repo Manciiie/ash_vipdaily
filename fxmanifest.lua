@@ -5,7 +5,7 @@ lua54 'yes'
 name 'ash_vipdaily'
 author 'ASH City'
 description 'Récompenses VIP — ASH City'
-version '2.1.0'
+version '2.2.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -21,6 +21,7 @@ client_scripts {
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
+    'config_serveur.lua',   -- réglages serveur : jamais envoyés aux joueurs
     'bridge/server.lua',
     'server/main.lua',
 }

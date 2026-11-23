@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS `ash_vipdaily_joueurs` (
     `temps_semaine`   INT NOT NULL DEFAULT 0,        -- secondes de jeu cette semaine
     `palier_semaine`  INT NOT NULL DEFAULT 0,
     `defis_semaine`   INT NOT NULL DEFAULT 0,        -- défis déjà validés (un bit par défi)
+    `discord`         VARCHAR(32) NULL,              -- Discord du compte (un coffre par Discord et par jour)
     `maj_le`          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (`identifiant`)
+    PRIMARY KEY (`identifiant`),
+    KEY `idx_discord` (`discord`, `dernier_jour`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

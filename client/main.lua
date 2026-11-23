@@ -1,8 +1,7 @@
 -- ash_vipdaily — client
 -- Aucune boucle permanente : la ressource consomme 0.00 ms au repos
 -- (le PNJ n'existe et la touche E n'est surveillée qu'à proximité).
--- Framework via Bridge (bridge/client.lua) : Bridge.GetPlayerData(),
--- Bridge.OnPlayerLoaded(fonction), Bridge.OnJobUpdate(fonction).
+-- Framework via Bridge (bridge/client.lua) : Bridge.OnPlayerLoaded(fonction).
 
 local nuiOuverte = false
 
@@ -188,7 +187,8 @@ if pnj.Actif then
         coords = position,
         distance = pnj.Distance or 2.5,
         nearby = function()
-            if cibleOx or nuiOuverte then return cacherTexte() end
+            -- Pas d'interaction mort ou en véhicule (cache.* : valeurs tenues à jour par ox_lib, sans appel par frame)
+            if cibleOx or nuiOuverte or cache.vehicle or IsEntityDead(cache.ped) then return cacherTexte() end
             if not texteAffiche then
                 lib.showTextUI(_L('pnj_touche'))
                 texteAffiche = true
@@ -226,6 +226,8 @@ end)
 -- Rappel à la connexion (un seul appel serveur, aucune boucle) ------------------
 
 Bridge.OnPlayerLoaded(function()
+    -- Départ du compteur de temps de jeu (défi de la semaine) : le serveur revérifie le personnage
+    TriggerServerEvent('ash_vipdaily:server:personnageCharge')
     if not Config.RappelConnexion then return end
     SetTimeout(15000, function()
         if lib.callback.await('ash_vipdaily:server:rappel', false) then

@@ -4,7 +4,6 @@ Locales['fr'] = {
     titre          = 'Récompenses VIP',
     ouvrir         = 'Ouvrir : Récompenses VIP',
     pas_permission = "Vous n'avez pas la permission de faire ça.",
-    action_ok      = 'Action effectuée.',
     action_erreur  = "L'action a échoué.",
     trop_rapide    = 'Doucement, réessayez dans un instant.',
     pas_vip        = 'Cette récompense est réservée aux VIP.',
@@ -26,6 +25,8 @@ Locales['fr'] = {
     gps_pnj        = 'Point GPS placé sur le PNJ « Récompenses VIP ».',
     pnj_touche     = '[E] Récompenses VIP',
     log_titre      = 'Récompense VIP récupérée',
+    log_suspect    = 'Demande suspecte',
+    deja_recupere_discord = "Le coffre du jour a déjà été ouvert avec ce compte Discord.",
     liquide        = 'Liquide',
     banque         = 'Banque',
 }

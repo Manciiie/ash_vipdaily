@@ -69,6 +69,15 @@ local function logDiscord(titre, description, couleur)
     }), { ['Content-Type'] = 'application/json' })
 end
 
+--- Demande que l'interface normale ne peut pas envoyer (client modifié) : console + log Discord.
+--- Pas d'expulsion automatique : le staff décide à partir du log.
+local function signalerTentative(source, raison)
+    local nom = GetPlayerName(source) or '?'
+    local licence = GetPlayerIdentifierByType(source, 'license') or 'licence inconnue'
+    print(('^1[ash_vipdaily] demande suspecte de %s (id %s, %s) : %s^0'):format(nom, source, licence, raison))
+    logDiscord(_L('log_suspect'), ('**%s** (id %s, %s)\n%s'):format(nom, source, licence, raison), 15548997)
+end
+
 -- Vérification de la config (une fois au démarrage) ---------------------------------
 
 local function verifierConfig()
@@ -253,15 +262,21 @@ end
 local DECALAGE = (Config.HeureReinitialisation or 0) * 3600
 
 --- Jour « logique » : il change à Config.HeureReinitialisation, pas à minuit
+--- Les jours précédents sont comptés au calendrier (midi du jour voulu), pas en retirant 24 h :
+--- au changement d'heure, « hier » tombait sur l'avant-veille pendant une heure et cassait les séries.
+local function dateLogique(joursAvant)
+    local t = os.date('*t', os.time() - DECALAGE)
+    return os.date('%Y-%m-%d', os.time({ year = t.year, month = t.month, day = t.day - (joursAvant or 0), hour = 12 }))
+end
+
 local function jour(decalageJours)
-    return os.date('%Y-%m-%d', os.time() - DECALAGE - (decalageJours or 0) * 86400)
+    return dateLogique(decalageJours)
 end
 
 --- Semaine des défis : date du lundi (logique) de la semaine en cours
 local function semaineCourante()
-    local t = os.time() - DECALAGE
-    local depuisLundi = (os.date('*t', t).wday + 5) % 7
-    return os.date('%Y-%m-%d', t - depuisLundi * 86400)
+    local depuisLundi = (os.date('*t', os.time() - DECALAGE).wday + 5) % 7
+    return dateLogique(depuisLundi)
 end
 
 --- Secondes avant la prochaine récompense
@@ -351,6 +366,8 @@ local COLONNES_V2 = {
     { nom = 'temps_semaine',   sql = 'ALTER TABLE `ash_vipdaily_joueurs` ADD COLUMN `temps_semaine` INT NOT NULL DEFAULT 0' },
     { nom = 'palier_semaine',  sql = 'ALTER TABLE `ash_vipdaily_joueurs` ADD COLUMN `palier_semaine` INT NOT NULL DEFAULT 0' },
     { nom = 'defis_semaine',   sql = 'ALTER TABLE `ash_vipdaily_joueurs` ADD COLUMN `defis_semaine` INT NOT NULL DEFAULT 0' },
+    -- v2.2.0 : Discord du compte, pour qu'un même rôle VIP n'ouvre qu'un coffre par jour
+    { nom = 'discord',         sql = 'ALTER TABLE `ash_vipdaily_joueurs` ADD COLUMN `discord` VARCHAR(32) NULL' },
 }
 
 local basePrete = false
@@ -371,6 +388,7 @@ local function preparerBase()
             `temps_semaine`   INT NOT NULL DEFAULT 0,
             `palier_semaine`  INT NOT NULL DEFAULT 0,
             `defis_semaine`   INT NOT NULL DEFAULT 0,
+            `discord`         VARCHAR(32) NULL,
             `maj_le`          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY (`identifiant`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
@@ -395,6 +413,21 @@ local function preparerBase()
                 print(('^1[ash_vipdaily] impossible d\'ajouter la colonne %s : %s^0'):format(colonne.nom, tostring(err)))
             end
         end
+    end
+
+    -- Index : celui du Discord (un coffre par Discord et par jour) est ajouté, celui de l'ancien classement retiré
+    local index = {}
+    for _, i in ipairs(MySQL.query.await(
+        "SELECT DISTINCT INDEX_NAME AS nom FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ash_vipdaily_joueurs'") or {}) do
+        index[i.nom] = true
+    end
+    if not index.idx_discord then
+        local ok, err = pcall(MySQL.query.await, 'ALTER TABLE `ash_vipdaily_joueurs` ADD INDEX `idx_discord` (`discord`, `dernier_jour`)')
+        if not ok then print(('^3[ash_vipdaily] index idx_discord non créé : %s^0'):format(tostring(err))) end
+    end
+    if index.idx_classement then
+        local ok, err = pcall(MySQL.query.await, 'ALTER TABLE `ash_vipdaily_joueurs` DROP INDEX `idx_classement`')
+        if not ok then print(('^3[ash_vipdaily] ancien index idx_classement non retiré : %s^0'):format(tostring(err))) end
     end
 
     -- Une seule fois (v2.0.5) : les comptes créés avant la v2 n'avaient reçu aucun bouclier de départ.
@@ -546,16 +579,17 @@ end
 
 local debutSession = {}   -- [source] = os.time() du début de la partie non encore enregistrée
 
-AddEventHandler('playerJoining', function()
-    debutSession[source] = os.time()
-end)
-
-CreateThread(function()
-    -- Redémarrage de la ressource : les joueurs déjà connectés repartent de maintenant
-    for _, id in ipairs(GetPlayers()) do debutSession[tonumber(id)] = os.time() end
+-- Le temps compte à partir du personnage chargé (plus l'écran de connexion ni le choix du personnage).
+-- Envoyé par le client, donc revérifié : il faut un personnage réellement chargé, et une seule fois par session.
+RegisterNetEvent('ash_vipdaily:server:personnageCharge', function()
+    local src = source
+    if debutSession[src] or not Bridge.GetPlayer(src) then return end
+    debutSession[src] = os.time()
 end)
 
 local function tempsSession(source)
+    -- Secours si le signal du client n'est pas arrivé : le compteur part de la première lecture
+    if not debutSession[source] and Bridge.GetPlayer(source) then debutSession[source] = os.time() end
     local debut = debutSession[source]
     return debut and math.max(0, os.time() - debut) or 0
 end
@@ -693,20 +727,15 @@ local function etat(source, joueur, cle, connu)
     end
 
     local legendaire = Config.CoffreLegendaire or {}
-    local base = recompenses[jourCycle] and recompenses[jourCycle].argent and recompenses[jourCycle].argent.montant or 0
 
     return {
-        joueur = ('%s %s'):format(joueur.prenom, joueur.nom),
         vip = vip,
         disponible = disponible,
         dejaRecupere = dejaRecupere,
         serie = serieActive(ligne),
-        meilleureSerie = ligne.meilleure_serie or 0,
-        total = ligne.total or 0,
         jourCycle = jourCycle,
-        recompenses = recompenses,
-        secondes = secondesAvantReinit(),
-        base = base,
+        -- La liste des jours ne part qu'à l'ouverture du panneau : après une action, l'interface garde la sienne
+        recompenses = not connu and recompenses or nil,
         rang = { nom = rang.nom, mult = rang.mult },
         rangs = Config.Rangs or {},
         rangSuivant = rangSuivant and { nom = rangSuivant.nom, mult = rangSuivant.mult, dans = rangSuivant.min - prochaineSerie } or nil,
@@ -732,6 +761,15 @@ end
 -- Distribution --------------------------------------------------------------------
 
 --- Renvoie false + raison si rien n'a été remis (le jour est alors rendu au joueur)
+--- Une erreur de l'inventaire ou du framework (joueur parti pendant l'ouverture, export en panne) vaut un refus :
+--- elle ne doit pas interrompre la remise, sinon le jour resterait consommé sans rien donner.
+local function essayer(quoi, fonction, ...)
+    local ok, resultat = pcall(fonction, ...)
+    if ok then return resultat == true end
+    avertir(('%s en erreur : %s'):format(quoi, tostring(resultat)))
+    return false
+end
+
 local function donnerRecompense(source, recompense, raison)
     local donnes, manques = {}, {}
     local premierItem = true
@@ -741,7 +779,7 @@ local function donnerRecompense(source, recompense, raison)
         local quantite = math.floor(tonumber(item.quantite) or 0)
         local nomValide = type(item.nom) == 'string' and item.nom ~= ''
         if nomValide and quantite > 0 then
-            if Bridge.AddItem(source, item.nom, quantite) then
+            if essayer('remise de ' .. item.nom, Bridge.AddItem, source, item.nom, quantite) then
                 donnes[#donnes + 1] = ('%dx %s'):format(quantite, item.label or item.nom)
             else
                 if premierItem then return false, 'inventaire' end
@@ -758,7 +796,7 @@ local function donnerRecompense(source, recompense, raison)
         local compte = argent.compte == 'cash' and 'cash' or 'bank'
         local texteArgent = ('$%d (%s)'):format(montant, compte == 'cash' and _L('liquide') or _L('banque'))
         if montant > 0 and montant <= Config.MontantMax then
-            if Bridge.AddMoney(source, compte, montant, raison or 'ash_vipdaily : récompense quotidienne') then
+            if essayer('versement', Bridge.AddMoney, source, compte, montant, raison or 'ash_vipdaily : récompense quotidienne') then
                 donnes[#donnes + 1] = texteArgent
             else
                 avertir(('versement de %s refusé par le framework pour le joueur %s'):format(texteArgent, source))
@@ -784,7 +822,8 @@ local function presDuPnj(source)
     local ped = GetPlayerPed(source)
     if not ped or ped == 0 then return false end
     local c = pnj.Coords
-    return #(GetEntityCoords(ped) - vec3(c.x, c.y, c.z)) <= (pnj.Distance or 2.5) + MARGE_PNJ
+    local distance = #(GetEntityCoords(ped) - vec3(c.x, c.y, c.z))
+    return distance <= (pnj.Distance or 2.5) + MARGE_PNJ, distance
 end
 
 -- Actions ---------------------------------------------------------------------------
@@ -796,6 +835,20 @@ local function ouvrirCoffreDuJour(source, joueur, cle)
     if ligne.dernier_jour == aujourdhui then
         notifier(source, _L('deja_recupere'), 'warning')
         return false
+    end
+
+    -- Un même Discord (donc un même rôle VIP) n'ouvre qu'un coffre par jour, même avec un autre compte Rockstar
+    local discord = idDiscord(source)
+    if discord and not discord:match('^%d+$') then discord = nil end
+    if discord then
+        local autre = MySQL.single.await(
+            'SELECT identifiant FROM `ash_vipdaily_joueurs` WHERE discord = ? AND dernier_jour = ? AND identifiant <> ? LIMIT 1',
+            { discord, aujourdhui, cle })
+        if autre then
+            notifier(source, _L('deja_recupere_discord'), 'warning')
+            signalerTentative(source, ('coffre du jour déjà ouvert avec ce Discord (%s) sur un autre compte (%s)'):format(discord, autre.identifiant))
+            return false
+        end
     end
 
     local serie, bouclierUtilise = serieSuivante(ligne)
@@ -815,7 +868,7 @@ local function ouvrirCoffreDuJour(source, joueur, cle)
     MySQL.insert.await('INSERT IGNORE INTO `ash_vipdaily_joueurs` (identifiant, boucliers) VALUES (?, ?)', { cle, boucliersDepart })
     local modifie = MySQL.update.await([[
         UPDATE `ash_vipdaily_joueurs` SET
-            dernier_jour = ?, serie = ?, total = total + 1,
+            dernier_jour = ?, serie = ?, total = total + 1, discord = ?,
             meilleure_serie = GREATEST(meilleure_serie, ?), boucliers = ?,
             coffres_semaine = IF(semaine = ?, coffres_semaine + 1, 1),
             palier_semaine  = IF(semaine = ?, palier_semaine + ?, ?),
@@ -823,7 +876,7 @@ local function ouvrirCoffreDuJour(source, joueur, cle)
             defis_semaine   = IF(semaine = ?, defis_semaine, 0),
             semaine = ?
         WHERE identifiant = ? AND (dernier_jour IS NULL OR dernier_jour <> ?)
-    ]], { aujourdhui, serie, serie, boucliersApres,
+    ]], { aujourdhui, serie, discord, serie, boucliersApres,
           semaine, semaine, palier, palier, semaine, semaine, semaine, cle, aujourdhui })
 
     if modifie ~= 1 then
@@ -974,15 +1027,20 @@ lib.callback.register('ash_vipdaily:server:action', function(source, data)
     -- Actions acceptées ; le contenu des coffres est décidé ici, jamais par le client
     local action = type(data) == 'table' and ACTIONS[data.type]
     if not action then
-        debug(('données invalides de %s'):format(source))
+        signalerTentative(source, 'action inconnue envoyée au serveur')
         return false
     end
     if not configValide or not attendreBase() then
         notifier(source, _L('action_erreur'), 'error')
         return false
     end
-    if not presDuPnj(source) then
+    local proche, distance = presDuPnj(source)
+    if not proche then
         notifier(source, _L('trop_loin'), 'error')
+        -- Sans commande, le panneau ne s'ouvre qu'au PNJ et se ferme en s'éloignant : une demande de loin est anormale
+        if not Config.Commande or Config.Commande == '' then
+            signalerTentative(source, ('ouverture de coffre demandée à %s m du PNJ'):format(distance and math.floor(distance) or '?'))
+        end
         return false
     end
     if verrou[source] then return false end
