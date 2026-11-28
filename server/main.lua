@@ -357,7 +357,6 @@ end
 
 -- Colonnes ajoutées en v2.0.0 : créées automatiquement sur une table existante (aucun SQL à importer)
 local COLONNES_V2 = {
-    { nom = 'nom',             sql = 'ALTER TABLE `ash_vipdaily_joueurs` ADD COLUMN `nom` VARCHAR(64) NULL' },
     { nom = 'meilleure_serie', sql = 'ALTER TABLE `ash_vipdaily_joueurs` ADD COLUMN `meilleure_serie` INT NOT NULL DEFAULT 0' },
     { nom = 'boucliers',       sql = 'ALTER TABLE `ash_vipdaily_joueurs` ADD COLUMN `boucliers` INT NOT NULL DEFAULT 0' },
     { nom = 'cles',            sql = 'ALTER TABLE `ash_vipdaily_joueurs` ADD COLUMN `cles` INT NOT NULL DEFAULT 0' },
@@ -379,7 +378,6 @@ local function preparerBase()
             `dernier_jour`    VARCHAR(10) NULL,
             `serie`           INT NOT NULL DEFAULT 0,
             `total`           INT NOT NULL DEFAULT 0,
-            `nom`             VARCHAR(64) NULL,
             `meilleure_serie` INT NOT NULL DEFAULT 0,
             `boucliers`       INT NOT NULL DEFAULT 0,
             `cles`            INT NOT NULL DEFAULT 0,
@@ -464,7 +462,7 @@ local function attendreBase()
 end
 
 local REQUETE_LIGNE = [[
-    SELECT dernier_jour, serie, total, nom, meilleure_serie, boucliers, cles, semaine,
+    SELECT dernier_jour, serie, total, meilleure_serie, boucliers, cles, semaine,
            coffres_semaine, temps_semaine, palier_semaine, defis_semaine
     FROM `ash_vipdaily_joueurs` WHERE identifiant = ?
 ]]

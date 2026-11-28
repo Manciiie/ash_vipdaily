@@ -3,11 +3,11 @@
 > Généré par `codemap.py` v2 : **ne pas modifier à la main**. Régénérer après chaque modification du code.
 > Format : `nom` suivi du numéro de ligne → lire seulement les lignes utiles (Read avec offset).
 
-**11 fichiers · 2319 lignes** · 9 lua · 1 sql · 1 html
+**11 fichiers · 2298 lignes** · 9 lua · 1 sql · 1 html
 
 ## Ressources FiveM
 
-- **vip_gh** (fx cerulean, v 2.2.0, lua54 yes)
+- **vip_gh** (fx cerulean, v 2.2.1, lua54 yes)
   - partagé : `@ox_lib/init.lua`, `config.lua`, `locales/fr.lua`, `bridge/shared.lua`
   - client : `bridge/client.lua`, `client/main.lua`
   - serveur : `@oxmysql/lib/MySQL.lua`, `config_serveur.lua`, `bridge/server.lua`, `server/main.lua`
@@ -16,15 +16,15 @@
 
 ## ⚠ Points d'attention
 
-- Callback `ash_vipdaily:server:action` déclaré `server/main.lua:1023` mais jamais appelé ici (code mort ou utilisé ailleurs)
-- Callback `ash_vipdaily:server:ouvrir` déclaré `server/main.lua:976` mais jamais appelé ici (code mort ou utilisé ailleurs)
-- Callback `ash_vipdaily:server:resume` déclaré `server/main.lua:1003` mais jamais appelé ici (code mort ou utilisé ailleurs)
+- Callback `ash_vipdaily:server:action` déclaré `server/main.lua:1021` mais jamais appelé ici (code mort ou utilisé ailleurs)
+- Callback `ash_vipdaily:server:ouvrir` déclaré `server/main.lua:974` mais jamais appelé ici (code mort ou utilisé ailleurs)
+- Callback `ash_vipdaily:server:resume` déclaré `server/main.lua:1001` mais jamais appelé ici (code mort ou utilisé ailleurs)
 
 ## Liens entre fichiers
 
 - `ash_vipdaily:client:notifier` : émis `server/main.lua:25` → écouté `client/main.lua:36`
-- `ash_vipdaily:server:personnageCharge` : émis `client/main.lua:230` → écouté `server/main.lua:584`
-- callback `ash_vipdaily:server:rappel` : déclaré `server/main.lua:992` ← appelé `client/main.lua:233`
+- `ash_vipdaily:server:personnageCharge` : émis `client/main.lua:230` → écouté `server/main.lua:582`
+- callback `ash_vipdaily:server:rappel` : déclaré `server/main.lua:990` ← appelé `client/main.lua:233`
 - NUI `action` : JS `html/index.html:365`, `html/index.html:377` → Lua `client/main.lua:75`
 - NUI `fermer` : JS `html/index.html:392`, `html/index.html:415` → Lua `client/main.lua:70`
 - NUI action `fermer` : Lua `client/main.lua:65` → JS `html/index.html:407`
@@ -41,14 +41,14 @@
 ### fxmanifest.lua — manifeste · 41 l.
 - (aucun symbole)
 
-### install.sql — 21 l.
+### install.sql — 20 l.
 - tables créées : `ash_vipdaily_joueurs` 3
 
-### bridge/client.lua — client · 77 l.
+### bridge/client.lua — client · 59 l.
 - framework : QBCore, Qbox, Bridge
-- exports utilisés : `qb-core:GetCoreObject` 11, `es_extended:getSharedObject` 13, `qbx_core:GetPlayerData` 25
-- fonctions : `normaliserJob(job)` 16, `donneesBrutes()` 24, `estCharge()` 30, `Bridge.GetPlayerData()` 35, `Bridge.OnPlayerLoaded(cb)` 58, `Bridge.OnJobUpdate(cb)` 72
-- threads : 1 (l. 66)
+- exports utilisés : `qb-core:GetCoreObject` 10, `es_extended:getSharedObject` 12, `qbx_core:GetPlayerData` 16
+- fonctions : `donneesBrutes()` 15, `estCharge()` 21, `Bridge.GetPlayerData()` 26, `Bridge.OnPlayerLoaded(cb)` 47
+- threads : 1 (l. 55)
 
 ### bridge/server.lua — serveur · 141 l.
 - framework : Qbox, Bridge
@@ -81,11 +81,11 @@
 ### locales/fr.lua — partagé · 43 l.
 - fonctions : `_L(cle, ...)` 36
 
-### server/main.lua — serveur · 1098 l.
+### server/main.lua — serveur · 1096 l.
 - framework : ox_lib, Bridge
-- écoute (events) : `ash_vipdaily:server:personnageCharge` 584, `onResourceStop` 1084, `playerDropped` 1089
+- écoute (events) : `ash_vipdaily:server:personnageCharge` 582, `onResourceStop` 1082, `playerDropped` 1087
 - émet → client : `ash_vipdaily:client:notifier` 25
-- callbacks déclarés : `ash_vipdaily:server:ouvrir` 976, `ash_vipdaily:server:rappel` 992, `ash_vipdaily:server:resume` 1003, `ash_vipdaily:server:action` 1023
-- fonctions : `debug(...)` 15, `avertir(message)` 19, `notifier(source, message, typeNotif)` 24, `estStaff(source)` 28, `autorise(source)` 33, `pasTropRapide(source, historique, delai, prevenir)` 43, `logDiscord(titre, description, couleur)` 54, `signalerTentative(source, raison)` 74, `verifierConfig()` 83, `cleCompte(source)` 138, `idDiscord(source)` 145, `roleDiscordVip(source)` 151, `terminer(vip, erreur)` 164, `vipParRessource(source, forcer)` 199, `estVip(source, forcer)` 225, `dateLogique(joursAvant)` 267, `jour(decalageJours)` 272, `semaineCourante()` 277, `secondesAvantReinit()` 283, `indexRecompense(serie)` 289, `itemsAffichables(items)` 295, `listeRecompenses()` 304, `rangPour(serie)` 322, `tirerBonus()` 332, `bonusMax()` 344, `montantCoffre(base, multRang, bonus)` 351, `preparerBase()` 375, `attendreBase()` 457, `ligneVide()` 472, `personnagesDuCompte(source, personnageActuel)` 482, `ajouter(id)` 484, `ligneBrute(source, cle, personnageActuel)` 523, `ligneJoueur(source, cle, personnageActuel)` 558, `tempsSession(source)` 590, `enregistrerTemps(source, forcer)` 602, `serieActive(ligne)` 631, `serieSuivante(ligne)` 639, `progressionDefi(defi, ligne, source)` 645, `validerDefis(source, cle, ligne)` 654, `etat(source, joueur, cle, connu)` 688, `essayer(quoi, fonction, ...)` 766, `donnerRecompense(source, recompense, raison)` 773, `presDuPnj(source)` 819, `ouvrirCoffreDuJour(source, joueur, cle)` 832, `ouvrirCoffreLegendaire(source, joueur, cle)` 942
-- tables SQL : `information_schema` 398, `ash_vipdaily_joueurs` 410, `information_schema` 420, `users` 503, `players` 507, `ash_vipdaily_joueurs` 541, `ash_vipdaily_joueurs` 545, `ash_vipdaily_joueurs` 844, `ash_vipdaily_joueurs` 868, `ash_vipdaily_joueurs` 946, `ash_vipdaily_joueurs` 955
-- threads : 2 (l. 447, 621)
+- callbacks déclarés : `ash_vipdaily:server:ouvrir` 974, `ash_vipdaily:server:rappel` 990, `ash_vipdaily:server:resume` 1001, `ash_vipdaily:server:action` 1021
+- fonctions : `debug(...)` 15, `avertir(message)` 19, `notifier(source, message, typeNotif)` 24, `estStaff(source)` 28, `autorise(source)` 33, `pasTropRapide(source, historique, delai, prevenir)` 43, `logDiscord(titre, description, couleur)` 54, `signalerTentative(source, raison)` 74, `verifierConfig()` 83, `cleCompte(source)` 138, `idDiscord(source)` 145, `roleDiscordVip(source)` 151, `terminer(vip, erreur)` 164, `vipParRessource(source, forcer)` 199, `estVip(source, forcer)` 225, `dateLogique(joursAvant)` 267, `jour(decalageJours)` 272, `semaineCourante()` 277, `secondesAvantReinit()` 283, `indexRecompense(serie)` 289, `itemsAffichables(items)` 295, `listeRecompenses()` 304, `rangPour(serie)` 322, `tirerBonus()` 332, `bonusMax()` 344, `montantCoffre(base, multRang, bonus)` 351, `preparerBase()` 374, `attendreBase()` 455, `ligneVide()` 470, `personnagesDuCompte(source, personnageActuel)` 480, `ajouter(id)` 482, `ligneBrute(source, cle, personnageActuel)` 521, `ligneJoueur(source, cle, personnageActuel)` 556, `tempsSession(source)` 588, `enregistrerTemps(source, forcer)` 600, `serieActive(ligne)` 629, `serieSuivante(ligne)` 637, `progressionDefi(defi, ligne, source)` 643, `validerDefis(source, cle, ligne)` 652, `etat(source, joueur, cle, connu)` 686, `essayer(quoi, fonction, ...)` 764, `donnerRecompense(source, recompense, raison)` 771, `presDuPnj(source)` 817, `ouvrirCoffreDuJour(source, joueur, cle)` 830, `ouvrirCoffreLegendaire(source, joueur, cle)` 940
+- tables SQL : `information_schema` 396, `ash_vipdaily_joueurs` 408, `information_schema` 418, `users` 501, `players` 505, `ash_vipdaily_joueurs` 539, `ash_vipdaily_joueurs` 543, `ash_vipdaily_joueurs` 842, `ash_vipdaily_joueurs` 866, `ash_vipdaily_joueurs` 944, `ash_vipdaily_joueurs` 953
+- threads : 2 (l. 445, 619)
