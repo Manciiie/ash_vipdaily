@@ -3,11 +3,11 @@
 > Généré par `codemap.py` v2 : **ne pas modifier à la main**. Régénérer après chaque modification du code.
 > Format : `nom` suivi du numéro de ligne → lire seulement les lignes utiles (Read avec offset).
 
-**11 fichiers · 2308 lignes** · 9 lua · 1 sql · 1 html
+**11 fichiers · 2316 lignes** · 9 lua · 1 sql · 1 html
 
 ## Ressources FiveM
 
-- **vip_gh** (fx cerulean, v 2.3.0, lua54 yes)
+- **vip_gh** (fx cerulean, v 2.3.1, lua54 yes)
   - partagé : `@ox_lib/init.lua`, `config.lua`, `locales/fr.lua`, `bridge/shared.lua`
   - client : `bridge/client.lua`, `client/main.lua`
   - serveur : `@oxmysql/lib/MySQL.lua`, `config_serveur.lua`, `bridge/server.lua`, `server/main.lua`
@@ -25,10 +25,10 @@
 - `ash_vipdaily:client:notifier` : émis `server/main.lua:25` → écouté `client/main.lua:36`
 - `ash_vipdaily:server:personnageCharge` : émis `client/main.lua:230` → écouté `server/main.lua:582`
 - callback `ash_vipdaily:server:rappel` : déclaré `server/main.lua:990` ← appelé `client/main.lua:233`
-- NUI `action` : JS `html/index.html:357`, `html/index.html:370` → Lua `client/main.lua:75`
-- NUI `fermer` : JS `html/index.html:384`, `html/index.html:407` → Lua `client/main.lua:70`
-- NUI action `fermer` : Lua `client/main.lua:65` → JS `html/index.html:399`
-- NUI action `ouvrir` : Lua `client/main.lua:58` → JS `html/index.html:389`
+- NUI `action` : JS `html/index.html:365`, `html/index.html:378` → Lua `client/main.lua:75`
+- NUI `fermer` : JS `html/index.html:392`, `html/index.html:415` → Lua `client/main.lua:70`
+- NUI action `fermer` : Lua `client/main.lua:65` → JS `html/index.html:407`
+- NUI action `ouvrir` : Lua `client/main.lua:58` → JS `html/index.html:397`
 
 ## Fichiers
 
@@ -70,10 +70,10 @@
 - exports utilisés : `ox_target:removeLocalEntity` 110, `ox_target:addLocalEntity` 145
 - fonctions : `notifier(message, typeNotif, duree)` 13, `ouvrir()` 43, `fermer()` 61, `supprimerPed()` 105, `creerPed()` 117, `cacherTexte()` 156, `nearby()` 189, `onExit()` 201
 
-### html/index.html — NUI · 412 l.
-- NUI : callbacks envoyés au Lua : `action` 357, `action` 370, `fermer` 384, `fermer` 407
-- NUI : actions reçues : `ouvrir` 389, `fermer` 399
-- fonctions : `argent(n)` 89, `virgule(x)` 92, `pluriel(n, mot)` 93, `envoyer(nom, donnees = {})` 101, `fusionner(nouveau)` 110, `texte(id, valeur)` 115, `el(balise, classe, contenu)` 120, `icone(nom, taille)` 133, `puces(conteneur, items)` 147, `nbJours()` 157, `lot(jour)` 158, `valeur(l)` 159, `position()` 164, `uneCase(jour, p)` 175, `plateau()` 213, `coffre()` 233, `stats()` 276, `palier()` 284, `defis()` 312, `rendre()` 340, `attendre(ms)` 350
+### html/index.html — NUI · 420 l.
+- NUI : callbacks envoyés au Lua : `action` 365, `action` 378, `fermer` 392, `fermer` 415
+- NUI : actions reçues : `ouvrir` 397, `fermer` 407
+- fonctions : `argent(n)` 89, `virgule(x)` 92, `pluriel(n, mot)` 93, `envoyer(nom, donnees = {})` 101, `fusionner(nouveau)` 110, `texte(id, valeur)` 115, `el(balise, classe, contenu)` 120, `icone(nom, taille)` 134, `puces(conteneur, items)` 148, `nbJours()` 158, `lot(jour)` 159, `valeur(l)` 160, `position()` 165, `uneCase(jour, p)` 176, `plateau()` 221, `coffre()` 241, `stats()` 284, `palier()` 292, `defis()` 320, `rendre()` 348, `attendre(ms)` 358
 - styles : `style.css`
 - script intégré : `<script>` 81
 
