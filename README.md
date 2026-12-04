@@ -24,9 +24,10 @@ La table `ash_vipdaily_joueurs` se crée toute seule, et les colonnes de la v2.0
   **bonus surprise** tiré par le serveur (`Config.Bonus` : ×1, ×1,25, ×1,5 ou ×2 par défaut), arrondi à la centaine
   et jamais au-delà de `Config.MontantMax`. Les objets du jour sont donnés tels quels.
 - **Série et rangs** (`Config.Rangs`) : Bronze ×1, Argent ×1,1 (7 j), Or ×1,2 (14 j), Platine ×1,3 (21 j), Diamant ×1,5 (28 j).
-  La série et le rang restent affichés en haut du panneau.
-- **Demain** : le panneau annonce le coffre du lendemain et ce qu'il peut rapporter au maximum.
-- **Chaîne de 7 jours** : les jours faits, manqués, aujourd'hui et les prochains paliers.
+  La série, le rang et les boucliers restent affichés à droite du plateau.
+- **Chemin de la série** (interface depuis la v2.3.0) : un plateau d'une case par jour du cycle. Le pion avance d'une case
+  à chaque coffre ouvert ; les paliers sont mis en avant, et un jour manqué sans bouclier renvoie le pion à la case 1.
+- **Prochain palier** : la colonne de droite annonce la prochaine grosse case et le nombre de cases restantes.
 - **Boucliers de série** (`Config.Boucliers`) : un jour manqué (un seul) ne casse pas la série ; le bouclier est utilisé
   automatiquement. Un bouclier offert au départ, d'autres à gagner avec les défis, 3 au maximum.
 - **Défis de la semaine** (`Config.Defis`, remis à zéro le lundi) : ouvrir 5 coffres, jouer 3 h, atteindre un palier.

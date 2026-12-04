@@ -8,122 +8,78 @@
 <body>
     <div id="app" class="ash-panneau" aria-hidden="true">
 
-        <header class="vip-entete">
-            <div class="ash-marque">
-                <span class="ash-logo">ASH<span class="ash-point"></span></span>
-                <span class="ash-sous-titre" id="titre">Récompenses VIP</span>
-            </div>
-            <div class="vip-puce-serie" id="puce-serie">
-                <svg class="vip-flamme" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z"/></svg>
+        <!-- Plateau : une case par jour du cycle -->
+        <section class="chemin-zone">
+            <header class="chemin-entete">
                 <div>
-                    <strong id="serie-texte">—</strong>
-                    <span id="rang-texte">—</span>
+                    <span class="chemin-surtitre" id="titre">Récompenses VIP</span>
+                    <h1>Chemin de la série</h1>
                 </div>
-            </div>
-            <div class="vip-puce-bouclier" title="Un jour manqué ne casse pas la série">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span id="boucliers-texte">—</span>
-            </div>
-            <button type="button" class="vip-fermer" id="btn-fermer" aria-label="Fermer">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                <span class="chemin-note" id="chemin-note"></span>
+            </header>
+
+            <div class="plateau" id="plateau"></div>
+
+            <footer class="chemin-pied">
+                <span class="legende"><i class="vert"></i>Coffre ouvert</span>
+                <span class="legende"><i class="or"></i>Ta position</span>
+                <span class="legende"><i class="violet"></i>Palier</span>
+                <span class="legende"><i class="bleu"></i>Bouclier : un jour manqué ne casse pas la série</span>
+                <span class="chemin-touche"><kbd>ÉCHAP</kbd> Fermer</span>
+            </footer>
+        </section>
+
+        <!-- Coffre du jour, série, palier, défis -->
+        <aside class="cote">
+            <button type="button" class="fermer" id="btn-fermer" aria-label="Fermer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>
-        </header>
 
-        <main class="vip-corps">
+            <div class="carte carte-coffre" id="carte-coffre">
+                <span class="carte-titre" id="coffre-surtitre">Coffre du jour</span>
+                <strong class="coffre-montant" id="coffre-montant">—</strong>
+                <span class="carte-texte" id="coffre-detail"></span>
+                <div class="puces" id="coffre-items"></div>
+                <button type="button" class="bouton" id="btn-coffre" disabled>Ouvrir et avancer</button>
+            </div>
 
-            <!-- Coffre du jour -->
-            <section class="vip-col-coffre" id="col-coffre">
-                <span class="vip-titre-bloc" id="coffre-titre">Coffre du jour</span>
+            <div class="stats">
+                <div class="stat serie"><span>Série</span><strong id="serie-texte">—</strong></div>
+                <div class="stat rang"><span>Rang</span><strong id="rang-texte">—</strong></div>
+                <div class="stat bouclier"><span>Boucliers</span><strong id="boucliers-texte">—</strong></div>
+            </div>
 
-                <div class="vip-scene" id="scene-ferme">
-                    <div class="vip-coffre pret" id="coffre">
-                        <svg width="92" height="92" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 10V8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/><path d="M2 10h20"/><rect x="10" y="9" width="4" height="5" rx="1"/></svg>
-                    </div>
-                    <strong class="vip-scene-titre" id="scene-titre">Coffre VIP</strong>
-                    <p class="vip-scene-texte" id="scene-texte"></p>
-                </div>
+            <div class="carte carte-palier">
+                <span class="carte-titre">Prochain palier</span>
+                <strong class="palier-titre" id="palier-titre">—</strong>
+                <span class="carte-texte" id="palier-detail"></span>
+                <div class="barre"><i id="palier-barre" style="width: 0%"></i></div>
+            </div>
 
-                <div class="vip-scene vip-revele" id="scene-revele" hidden>
-                    <span class="vip-badge-bonus" id="revele-bonus">BONUS ×1</span>
-                    <strong class="vip-gain" id="revele-gain">—</strong>
-                    <span class="vip-scene-texte" id="revele-calcul"></span>
-                    <div class="vip-puces" id="revele-items"></div>
-                </div>
+            <div class="carte carte-defis">
+                <span class="carte-titre">Défis de la semaine</span>
+                <div id="defis"></div>
+            </div>
 
-                <button type="button" class="vip-bouton" id="btn-coffre" disabled>Ouvrir le coffre</button>
-
-                <div class="vip-demain" id="demain">
-                    <div class="vip-demain-icone" aria-hidden="true">?</div>
-                    <div>
-                        <strong id="demain-titre">Demain</strong>
-                        <span id="demain-texte"></span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Série -->
-            <section class="vip-col-milieu">
-                <div class="vip-carte">
-                    <div class="vip-ligne-titre">
-                        <span class="vip-titre-bloc">Ta chaîne</span>
-                        <span class="vip-accent-or" id="chaine-palier"></span>
-                    </div>
-                    <div class="vip-chaine" id="chaine"></div>
-                </div>
-
-                <div class="vip-carte">
-                    <span class="vip-titre-bloc">Rangs de série</span>
-                    <div class="vip-rangs" id="rangs"></div>
-                    <span class="vip-note" id="rang-suivant"></span>
-                </div>
-
-                <div class="vip-carte vip-cycle">
-                    <div>
-                        <span class="vip-titre-bloc">Cycle de <span id="nb-jours">31</span> jours</span>
-                        <div class="vip-barre"><i id="cycle-barre" style="width: 0%"></i></div>
-                    </div>
-                    <strong id="cycle-texte">0 / 31</strong>
-                    <span class="vip-accent-or" id="cycle-final"></span>
-                </div>
-            </section>
-
-            <!-- Défis de la semaine -->
-            <section class="vip-col-droite">
-                <div class="vip-carte">
-                    <div class="vip-ligne-titre">
-                        <span class="vip-titre-bloc">Défis de la semaine</span>
-                        <span class="vip-note">lundi</span>
-                    </div>
-                    <div id="defis" class="vip-carte" style="padding: 0; border: none; background: none;"></div>
-                    <div class="vip-cles">
-                        <div class="vip-cles-ligne">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m10.85 12.15 8.65-8.65M18 5l2 2M15 8l2 2"/></svg>
-                            <span><b id="cles-texte">0 / 3 clés</b> pour ouvrir le coffre légendaire</span>
-                        </div>
-                        <button type="button" class="vip-bouton or" id="btn-legendaire" hidden>Ouvrir le coffre légendaire</button>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <footer class="ash-pied">
-            <span>Nouveau coffre chaque jour · une récupération par compte</span>
-            <span><kbd>ÉCHAP</kbd> Fermer</span>
-        </footer>
+            <button type="button" class="bouton legendaire" id="btn-legendaire" disabled>
+                <span>Coffre légendaire</span>
+                <b id="cles-texte">0 / 3 clés</b>
+            </button>
+        </aside>
 
         <!-- Coffre légendaire ouvert -->
-        <div class="vip-voile" id="voile" hidden>
-            <div class="vip-voile-carte vip-revele">
-                <span class="vip-titre-bloc">Coffre légendaire</span>
-                <strong class="vip-gain" id="voile-gain">—</strong>
-                <div class="vip-puces" id="voile-items"></div>
-                <button type="button" class="vip-bouton or" id="btn-voile">Continuer</button>
+        <div class="voile" id="voile" hidden>
+            <div class="voile-carte">
+                <span class="carte-titre">Coffre légendaire</span>
+                <strong class="coffre-montant" id="voile-gain">—</strong>
+                <div class="puces" id="voile-items"></div>
+                <button type="button" class="bouton" id="btn-voile">Continuer</button>
             </div>
         </div>
     </div>
 
     <script>
-    // Interface NUI — thème ASH. Intégrée au HTML : un fichier .js séparé peut être bloqué par l'antivirus.
+    // Interface NUI — chemin de la série. Intégrée au HTML : un fichier .js séparé peut être bloqué par l'antivirus.
     // Toutes les données viennent du serveur ; affichage uniquement en textContent (jamais innerHTML).
     (() => {
         const app = document.getElementById('app');
@@ -134,6 +90,8 @@
         // Multiplicateurs et heures : 2 décimales au plus (1.0999999 venu du serveur → « 1,1 »)
         const decimal = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
         const virgule = (x) => decimal.format(Number(x) || 0);
+        const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+        const COLONNES = 8;
 
         let visible = false;
         let etat = null;
@@ -166,10 +124,30 @@
             return e;
         }
 
+        // Icônes dessinées en SVG (aucune image à charger)
+        const ICONES = {
+            couronne: 'M3 19h18l1.5-11-5.5 4.5L12 5l-5 7.5L1.5 8z',
+            bouclier: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+            pion: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0z',
+        };
+        function icone(nom, taille) {
+            const ns = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(ns, 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('width', taille);
+            svg.setAttribute('height', taille);
+            svg.setAttribute('fill', 'currentColor');
+            svg.setAttribute('aria-hidden', 'true');
+            const trace = document.createElementNS(ns, 'path');
+            trace.setAttribute('d', ICONES[nom]);
+            svg.appendChild(trace);
+            return svg;
+        }
+
         function puces(conteneur, items) {
             conteneur.replaceChildren();
             (items || []).forEach((it) => {
-                const p = el('span', 'vip-puce');
+                const p = el('span', 'puce');
                 p.appendChild(el('b', null, `${it.quantite}×`));
                 p.appendChild(document.createTextNode(it.label));
                 conteneur.appendChild(p);
@@ -178,140 +156,156 @@
 
         const nbJours = () => (etat && etat.recompenses ? etat.recompenses.length : 31);
         const lot = (jour) => (etat && etat.recompenses ? etat.recompenses[jour - 1] : null) || {};
+        const valeur = (l) => (l.argent ? argent(l.argent.montant) : 'Objets');
 
-        // En-tête -------------------------------------------------------------------------
-        function entete() {
-            const serie = etat.serie || 0;
-            $('puce-serie').classList.toggle('eteinte', serie === 0);
-            texte('serie-texte', serie > 0 ? `${serie} jour${serie > 1 ? 's' : ''} de suite` : 'Aucune série');
-            texte('rang-texte', `Rang ${etat.rang.nom} · gains ×${virgule(etat.rang.mult)}`);
-            texte('boucliers-texte', `${etat.boucliers} / ${etat.boucliersMax} bouclier${etat.boucliersMax > 1 ? 's' : ''}`);
+        // Où en est le joueur sur le plateau.
+        //   ouverts : cases déjà ouvertes dans ce cycle · pion : la case où il se trouve
+        //   cible   : la case à ouvrir aujourd'hui (aucune si le coffre du jour est déjà ouvert)
+        function position() {
+            const n = nbJours();
+            if (etat.dejaRecupere) {
+                const pion = etat.jourCycle - 1 || n;
+                return { n, ouverts: pion, pion, cible: null };
+            }
+            const ouverts = etat.jourCycle - 1;
+            return { n, ouverts, pion: ouverts > 0 ? ouverts : null, cible: etat.jourCycle };
+        }
+
+        // Plateau en serpent : une rangée sur deux se lit de droite à gauche -----------------
+        function uneCase(jour, p) {
+            if (jour > p.n) {
+                if (jour !== p.n + 1) return el('div', 'case vide');
+                const fin = el('div', 'case arrivee');
+                fin.appendChild(el('span', 'case-titre', 'Arrivée'));
+                fin.appendChild(el('strong', 'case-montant', 'Retour case 1'));
+                return fin;
+            }
+            const l = lot(jour);
+            const c = el('div', 'case');
+            let badge = '';
+            if (l.gros) c.classList.add('palier');
+            if (jour <= p.ouverts) { c.classList.add('ouverte'); badge = 'Ouvert'; }
+            if (jour === p.cible) {
+                c.classList.add('cible');
+                if (enCours) c.classList.add('ouverture');
+                badge = "Aujourd'hui";
+            }
+            if (jour === p.pion) { c.classList.add('ici'); badge = 'Toi'; }
+
+            c.appendChild(el('span', 'case-titre', `${l.gros ? 'Palier' : 'Case'} ${jour}`));
+            c.appendChild(el('strong', 'case-montant', valeur(l)));
+
+            const milieu = el('span', 'case-icone');
+            if (jour === p.cible && etat.bouclierPrevu) {
+                milieu.classList.add('bleu');
+                milieu.appendChild(icone('bouclier', 22));
+            } else if (l.gros) {
+                milieu.appendChild(icone('couronne', 22));
+            }
+            c.appendChild(milieu);
+
+            const b = el('span', 'case-badge', badge);
+            if (jour === p.pion) b.prepend(icone('pion', 12));
+            c.appendChild(b);
+            return c;
+        }
+
+        function plateau() {
+            const p = position();
+            const rangees = Math.ceil(p.n / COLONNES);
+            const grille = $('plateau');
+            grille.replaceChildren();
+            grille.style.gridTemplateRows = `repeat(${rangees}, minmax(0, 1fr))`;
+            for (let r = 0; r < rangees; r++) {
+                const inverse = r % 2 === 1;
+                const derniere = r === rangees - 1;
+                const ligne = el('div', 'rangee');
+                ligne.appendChild(el('span', 'fleche', inverse && !derniere ? '↓' : ''));
+                const jours = Array.from({ length: COLONNES }, (_, k) => r * COLONNES + k + 1);
+                (inverse ? jours.reverse() : jours).forEach((j) => ligne.appendChild(uneCase(j, p)));
+                ligne.appendChild(el('span', 'fleche', !inverse && !derniere ? '↓' : ''));
+                grille.appendChild(ligne);
+            }
+            texte('chemin-note', `Une case par jour · ${p.n} cases · retour au départ ensuite`);
         }
 
         // Coffre du jour ----------------------------------------------------------------
         function coffre() {
-            const jour = revelation ? revelation.jour : etat.jourCycle;
-            const l = lot(jour);
-            const palier = !!l.gros;
-            $('col-coffre').classList.toggle('palier', palier);
-            // Coffre du jour déjà ouvert (panneau rouvert) : le coffre affiché est celui de demain
-            const prochain = !revelation && etat.dejaRecupere;
-            texte('coffre-titre', `${prochain ? 'Prochain coffre : jour' : 'Coffre du jour'} ${jour} / ${nbJours()}`);
-
+            const carte = $('carte-coffre');
             const bouton = $('btn-coffre');
-            const scene = $('coffre');
-            $('scene-ferme').hidden = !!revelation;
-            $('scene-revele').hidden = !revelation;
+            const l = lot(etat.jourCycle);
+            carte.className = 'carte carte-coffre';
+            puces($('coffre-items'), null);
 
             if (revelation) {
-                const b = revelation.bonus;
-                const badge = $('revele-bonus');
-                badge.className = 'vip-badge-bonus' + (b >= 1.5 ? ' gros' : b > 1 ? ' moyen' : '');
-                texte('revele-bonus', `BONUS ×${virgule(b)}`);
-                texte('revele-gain', argent(revelation.montant));
-                texte('revele-calcul', `${argent(revelation.base)} × rang ${virgule(revelation.rang.mult)} × bonus ${virgule(b)}`);
-                puces($('revele-items'), revelation.items);
+                carte.classList.add('ouvert');
+                texte('coffre-surtitre', `Coffre ouvert · case ${revelation.jour}`);
+                texte('coffre-montant', revelation.montant ? `+ ${argent(revelation.montant)}` : 'Objets reçus');
+                let t = `Bonus surprise ×${virgule(revelation.bonus)} · ${argent(revelation.base)} × rang ${virgule(revelation.rang.mult)}`;
+                if (revelation.bouclierUtilise) t += '. Un bouclier a sauvé ta série.';
+                texte('coffre-detail', t);
+                puces($('coffre-items'), revelation.items);
                 bouton.disabled = true;
-                bouton.textContent = 'Coffre ouvert · reviens demain';
-                return;
-            }
-
-            texte('scene-titre', palier ? 'Coffre de palier' : 'Coffre VIP');
-            scene.className = 'vip-coffre';
-            if (!etat.vip) {
-                scene.classList.add('verrouille');
-                texte('scene-texte', 'Réservé aux VIP. Obtenez le grade VIP pour ouvrir un coffre chaque jour.');
+                bouton.textContent = 'Reviens demain';
+            } else if (!etat.vip) {
+                texte('coffre-surtitre', 'Réservé aux VIP');
+                texte('coffre-montant', valeur(l));
+                texte('coffre-detail', 'Obtenez le grade VIP pour avancer d’une case chaque jour.');
                 bouton.disabled = true;
                 bouton.textContent = 'Réservé aux VIP';
             } else if (etat.dejaRecupere) {
-                scene.classList.add('verrouille');
-                texte('scene-texte', 'Coffre du jour déjà ouvert. Le prochain t’attend demain.');
+                const d = etat.demain || {};
+                texte('coffre-surtitre', `Prochaine case : ${etat.jourCycle}`);
+                texte('coffre-montant', d.max ? `Jusqu'à ${argent(d.max)}` : valeur(l));
+                texte('coffre-detail', 'Coffre du jour déjà ouvert. Le pion avancera demain.');
                 bouton.disabled = true;
-                bouton.textContent = 'Coffre ouvert · reviens demain';
+                bouton.textContent = 'Reviens demain';
             } else {
-                scene.classList.add(enCours ? 'ouverture' : 'pret');
-                const base = l.argent ? argent(l.argent.montant) : 'Objets';
-                let t = `Base ${base} · rang ×${virgule(etat.rang.mult)} · bonus surprise jusqu'à ×${virgule(etat.bonusMax)}`;
+                carte.classList.add('pret');
+                texte('coffre-surtitre', `Coffre du jour · case ${etat.jourCycle}`);
+                texte('coffre-montant', valeur(l));
+                let t = `Rang ×${virgule(etat.rang.mult)} · bonus surprise jusqu'à ×${virgule(etat.bonusMax)}`;
                 if (etat.bouclierPrevu) t += '. Un bouclier va protéger ta série.';
-                texte('scene-texte', t);
+                texte('coffre-detail', t);
+                puces($('coffre-items'), l.items);
                 bouton.disabled = enCours;
-                bouton.textContent = enCours ? 'Ouverture…' : 'Ouvrir le coffre';
+                bouton.textContent = enCours ? 'Ouverture…' : 'Ouvrir et avancer';
             }
         }
 
-        function demain() {
-            const d = etat.demain || {};
-            // Demain = jour 1 alors qu'une série est en cours : le cycle recommence
-            const fin = d.jour === 1 && (etat.serie > 0 || etat.dejaRecupere);
-            $('demain').classList.toggle('palier', !!d.gros);
-            texte('demain-titre', fin ? 'Demain : nouveau cycle' : `Demain : ${d.gros ? 'coffre de palier' : 'coffre VIP'}`);
-            if (!etat.vip) texte('demain-texte', 'Chaque jour un coffre, plus gros avec la série.');
-            else if (!d.max) texte('demain-texte', 'Reviens demain pour continuer ta série.');
-            else if (d.gros) texte('demain-texte', `Jusqu'à ${argent(d.max)} avec le bonus. Ne casse pas ta série.`);
-            else texte('demain-texte', `Jusqu'à ${argent(d.max)}. Reviens pour garder ton rang ${etat.rang.nom}.`);
+        function stats() {
+            const serie = etat.serie || 0;
+            texte('serie-texte', pluriel(serie, 'jour'));
+            texte('rang-texte', `${etat.rang.nom} ×${virgule(etat.rang.mult)}`);
+            texte('boucliers-texte', `${etat.boucliers} / ${etat.boucliersMax}`);
         }
 
-        // Chaîne de 7 jours autour d'aujourd'hui ----------------------------------------
-        function chaine() {
-            const n = nbJours();
-            const ajd = etat.dejaRecupere ? ((etat.jourCycle - 2 + n) % n) + 1 : etat.jourCycle;
-            const faitsAvant = etat.dejaRecupere ? Math.max(0, (etat.serie || 0) - 1) : (etat.serie || 0);
-            const grille = $('chaine');
-            grille.replaceChildren();
-            for (let ecart = -3; ecart <= 3; ecart++) {
-                const jour = ((ajd - 1 + ecart) % n + n) % n + 1;
-                const palier = !!lot(jour).gros;
-                const m = el('div', 'vip-maillon');
-                let ico = '?', leg = `J+${ecart}`;
-                if (ecart < 0) {
-                    if (faitsAvant >= -ecart) { m.classList.add('fait'); ico = '✓'; leg = 'fait'; }
-                    // Avant le début de la série en cours : rien à faire ce jour-là, pas un jour « manqué »
-                    else { m.classList.add('avant'); ico = '·'; leg = ''; }
-                } else if (ecart === 0) {
-                    if (etat.dejaRecupere) { m.classList.add('fait'); ico = '✓'; leg = 'fait'; }
-                    else { m.classList.add('ajd'); ico = '!'; leg = 'à ouvrir'; }
-                } else if (palier) { ico = '★'; leg = 'palier'; }
-                if (palier) m.classList.add('palier');
-                m.appendChild(el('span', 'num', `J${jour}`));
-                m.appendChild(el('span', 'ico', ico));
-                m.appendChild(el('span', 'leg', leg));
-                grille.appendChild(m);
+        // Prochain palier : la prochaine case « gros lot » sur le chemin ---------------------
+        function palier() {
+            const p = position();
+            const depart = p.cible || p.ouverts + 1;
+            let prochain = null;
+            for (let j = depart; j <= p.n; j++) {
+                if (lot(j).gros) { prochain = j; break; }
             }
-            // Prochain palier
-            let reste = null;
-            for (let i = etat.dejaRecupere ? 1 : 0; i <= n; i++) {
-                if (lot(((ajd - 1 + i) % n) + 1).gros) { reste = i; break; }
+            if (prochain === null) {
+                texte('palier-titre', 'Fin du cycle');
+                texte('palier-detail', 'Tous les paliers de ce cycle sont passés : le chemin repart de la case 1.');
+                $('palier-barre').style.width = '100%';
+                return;
             }
-            texte('chaine-palier', reste === null ? '' : reste === 0 ? "Palier aujourd'hui" : reste === 1 ? 'Palier demain' : `Palier dans ${reste} jours`);
-        }
-
-        function rangs() {
-            const conteneur = $('rangs');
-            conteneur.replaceChildren();
-            const serie = Math.max(1, etat.serie || 0);
-            (etat.rangs || []).forEach((r) => {
-                const carte = el('div', 'vip-rang');
-                if (r.nom === etat.rang.nom) carte.classList.add('actuel');
-                else if (serie >= r.min) carte.classList.add('atteint');
-                carte.appendChild(el('strong', null, r.nom));
-                carte.appendChild(el('span', null, `dès ${r.min} j`));
-                carte.appendChild(el('b', null, `×${virgule(r.mult)}`));
-                conteneur.appendChild(carte);
-            });
+            let precedent = 0;
+            for (let j = prochain - 1; j >= 1; j--) {
+                if (lot(j).gros) { precedent = j; break; }
+            }
+            const reste = prochain - p.ouverts;
+            texte('palier-titre', `Case ${prochain} · ${valeur(lot(prochain))}`);
+            let t = reste <= 1 && p.cible ? "C'est le coffre d'aujourd'hui" : `Encore ${pluriel(reste, 'case')}`;
             const s = etat.rangSuivant;
-            texte('rang-suivant', s
-                ? `Encore ${s.dans} jour${s.dans > 1 ? 's' : ''} de série pour passer ${s.nom} (gains ×${virgule(s.mult)}).`
-                : 'Rang maximal : garde ta série pour le conserver.');
-        }
-
-        function cycle() {
-            const n = nbJours();
-            const faits = etat.dejaRecupere ? etat.jourCycle - 1 || n : etat.jourCycle - 1;
-            texte('nb-jours', String(n));
-            texte('cycle-texte', `${faits} / ${n}`);
-            $('cycle-barre').style.width = `${(faits / n) * 100}%`;
-            const dernier = lot(n);
-            texte('cycle-final', dernier.argent ? `Jour ${n} : ${argent(dernier.argent.montant)}` : '');
+            if (s) t += ` · rang ${s.nom} ×${virgule(s.mult)} dans ${pluriel(Math.max(1, s.dans), 'jour')}`;
+            texte('palier-detail', t);
+            const avance = (p.ouverts - precedent) / Math.max(1, prochain - precedent);
+            $('palier-barre').style.width = `${Math.max(0, Math.min(1, avance)) * 100}%`;
         }
 
         // Défis et clés ------------------------------------------------------------------
@@ -319,38 +313,36 @@
             const conteneur = $('defis');
             conteneur.replaceChildren();
             (etat.defis || []).forEach((d) => {
-                const bloc = el('div', 'vip-defi' + (d.fait ? ' fait' : ''));
-                const ligne = el('div', 'vip-defi-ligne');
-                ligne.appendChild(el('span', null, d.label));
-                const avance = d.id === 'temps'
-                    ? `${virgule((d.progression / 3600).toFixed(1))} / ${virgule(d.objectif / 3600)} h`
-                    : `${d.progression} / ${d.objectif}`;
-                ligne.appendChild(el('strong', null, d.fait ? 'Réussi' : avance));
-                bloc.appendChild(ligne);
-                const barre = el('div', 'vip-barre');
+                const bloc = el('div', 'defi' + (d.fait ? ' fait' : ''));
+                bloc.appendChild(el('span', 'defi-nom', d.label));
+                const barre = el('div', 'barre');
                 const rempli = el('i');
                 rempli.style.width = `${Math.min(100, (d.progression / Math.max(1, d.objectif)) * 100)}%`;
                 barre.appendChild(rempli);
                 bloc.appendChild(barre);
+                const avance = d.id === 'temps'
+                    ? `${virgule((d.progression / 3600).toFixed(1))} / ${virgule(d.objectif / 3600)} h`
+                    : `${d.progression} / ${d.objectif}`;
+                bloc.appendChild(el('strong', null, d.fait ? 'Réussi' : avance));
                 const gains = [];
-                if (d.cles) gains.push(`${d.cles} clé${d.cles > 1 ? 's' : ''}`);
-                if (d.boucliers) gains.push(`${d.boucliers} bouclier${d.boucliers > 1 ? 's' : ''}`);
-                bloc.appendChild(el('small', null, `Gain : ${gains.join(' + ') || '—'}`));
+                if (d.cles) gains.push(pluriel(d.cles, 'clé'));
+                if (d.boucliers) gains.push(pluriel(d.boucliers, 'bouclier'));
+                bloc.title = `Gain : ${gains.join(' + ') || '—'}`;
                 conteneur.appendChild(bloc);
             });
 
             texte('cles-texte', `${etat.cles} / ${etat.clesRequises} clés`);
-            $('btn-legendaire').hidden = !(etat.vip && etat.cles >= etat.clesRequises);
+            const pret = etat.vip && etat.cles >= etat.clesRequises;
+            $('btn-legendaire').disabled = !pret;
+            $('btn-legendaire').classList.toggle('pret', !!pret);
         }
 
         function rendre() {
             if (!etat) return;
-            entete();
+            plateau();
             coffre();
-            demain();
-            chaine();
-            rangs();
-            cycle();
+            stats();
+            palier();
             defis();
         }
 
@@ -373,9 +365,9 @@
 
         $('btn-legendaire').addEventListener('click', async () => {
             const bouton = $('btn-legendaire');
+            if (bouton.disabled) return;
             bouton.disabled = true;
             const reponse = await envoyer('action', { type: 'legendaire' });
-            bouton.disabled = false;
             if (reponse && reponse.ok && reponse.etat) {
                 etat = fusionner(reponse.etat);
                 const r = etat.revelationLegendaire;
@@ -384,8 +376,8 @@
                     puces($('voile-items'), r.items);
                     $('voile').hidden = false;
                 }
-                rendre();
             }
+            rendre();
         });
 
         $('btn-voile').addEventListener('click', () => { $('voile').hidden = true; });

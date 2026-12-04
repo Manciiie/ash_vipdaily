@@ -5,7 +5,7 @@ lua54 'yes'
 name 'ash_vipdaily'
 author 'ASH City'
 description 'Récompenses VIP — ASH City'
-version '2.2.1'
+version '2.3.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
