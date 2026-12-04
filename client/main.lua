@@ -187,6 +187,8 @@ if pnj.Actif then
         coords = position,
         distance = pnj.Distance or 2.5,
         nearby = function()
+            -- Le joueur meurt panneau ouvert : on le ferme, sinon la souris reste captée
+            if nuiOuverte and IsEntityDead(cache.ped) then fermer() end
             -- Pas d'interaction mort ou en véhicule (cache.* : valeurs tenues à jour par ox_lib, sans appel par frame)
             if cibleOx or nuiOuverte or cache.vehicle or IsEntityDead(cache.ped) then return cacherTexte() end
             if not texteAffiche then

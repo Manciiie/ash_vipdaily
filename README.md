@@ -67,6 +67,8 @@ Hors ash_newplayers : statut mis en cache 10 min pour l'affichage, revérifié s
 - Un seul coffre par jour et par compte Discord : un même rôle VIP ne sert pas à deux comptes Rockstar le même jour.
 - Demande impossible depuis l'interface normale (coffre demandé loin du PNJ, action inconnue, second compte sur le même
   Discord) : ligne rouge en console et log Discord « Demande suspecte », sans expulsion automatique.
+  Un seul signalement par joueur et par motif toutes les 60 s : le webhook ne peut pas être saturé.
+- Deux comptes sur le même Discord qui ouvrent au même instant : un seul garde son coffre, l'autre jour est rendu.
 - Une erreur de l'inventaire ou du framework pendant la remise vaut un refus : le jour ou les clés sont rendus.
 - Jours comptés au calendrier : le changement d'heure ne casse pas les séries.
 - Défis validés une seule fois par semaine, clés retirées en base avant l'ouverture du coffre légendaire (rendues si rien n'est remis).

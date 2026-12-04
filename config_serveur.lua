@@ -97,7 +97,7 @@ Config.Recompenses = {
 
 -- Plafond de sécurité : un montant de Config.Recompenses au-delà n'est pas versé (faute de frappe),
 -- et l'argent d'un coffre (rang × bonus compris) n'est jamais versé au-delà de ce plafond.
-Config.MontantMax = 50000
+Config.MontantMax = 75000
 
 -------------------------------------------------------------------------------------
 -- Coffre du jour : bonus surprise

@@ -71,7 +71,17 @@ end
 
 --- Demande que l'interface normale ne peut pas envoyer (client modifié) : console + log Discord.
 --- Pas d'expulsion automatique : le staff décide à partir du log.
-local function signalerTentative(source, raison)
+--- Un seul signalement par joueur et par motif toutes les 60 s : un client qui insiste ne sature pas le webhook
+--- (Discord bloquerait alors aussi les vrais logs de coffres).
+local dernierSignal = {}   -- [source] = { [motif] = os.time() }
+local function signalerTentative(source, raison, motif)
+    motif = motif or 'divers'
+    local signaux = dernierSignal[source] or {}
+    dernierSignal[source] = signaux
+    local maintenant = os.time()
+    if signaux[motif] and maintenant - signaux[motif] < 60 then return end
+    signaux[motif] = maintenant
+
     local nom = GetPlayerName(source) or '?'
     local licence = GetPlayerIdentifierByType(source, 'license') or 'licence inconnue'
     print(('^1[ash_vipdaily] demande suspecte de %s (id %s, %s) : %s^0'):format(nom, source, licence, raison))
@@ -699,7 +709,9 @@ local function etat(source, joueur, cle, connu)
         prochaineSerie, bouclierPrevu = serieSuivante(ligne)
     end
     local jourCycle = indexRecompense(prochaineSerie)
-    local rang, indexRang = rangPour(prochaineSerie)
+    -- Rang affiché : celui du coffre du jour. Coffre déjà ouvert : le rang d'aujourd'hui, pas déjà celui de demain.
+    local serieAffichee = dejaRecupere and (ligne.serie or 0) or prochaineSerie
+    local rang, indexRang = rangPour(serieAffichee)
     local rangSuivant = (Config.Rangs or {})[indexRang + 1]
     local recompenses = listeRecompenses()
 
@@ -736,7 +748,7 @@ local function etat(source, joueur, cle, connu)
         recompenses = not connu and recompenses or nil,
         rang = { nom = rang.nom, mult = rang.mult },
         rangs = Config.Rangs or {},
-        rangSuivant = rangSuivant and { nom = rangSuivant.nom, mult = rangSuivant.mult, dans = rangSuivant.min - prochaineSerie } or nil,
+        rangSuivant = rangSuivant and { nom = rangSuivant.nom, mult = rangSuivant.mult, dans = rangSuivant.min - serieAffichee } or nil,
         bonusMax = bonusMax(),
         bouclierPrevu = bouclierPrevu,
         boucliers = ligne.boucliers or 0,
@@ -844,7 +856,7 @@ local function ouvrirCoffreDuJour(source, joueur, cle)
             { discord, aujourdhui, cle })
         if autre then
             notifier(source, _L('deja_recupere_discord'), 'warning')
-            signalerTentative(source, ('coffre du jour déjà ouvert avec ce Discord (%s) sur un autre compte (%s)'):format(discord, autre.identifiant))
+            signalerTentative(source, ('coffre du jour déjà ouvert avec ce Discord (%s) sur un autre compte (%s)'):format(discord, autre.identifiant), 'discord')
             return false
         end
     end
@@ -882,54 +894,82 @@ local function ouvrirCoffreDuJour(source, joueur, cle)
         return false
     end
 
-    local lot = { items = recompense.items, argent = recompense.argent and { compte = recompense.argent.compte, montant = montant } or nil }
-    local ok, donnes, manques = donnerRecompense(source, lot, 'ash_vipdaily : coffre du jour')
-    if not ok then
-        -- Rien n'a été donné : on rend le jour au joueur (série, bouclier et compteurs de la semaine)
+    -- Rend le jour au joueur (série, bouclier et compteurs de la semaine) quand rien n'a été donné
+    local function rendreJour()
         MySQL.update.await([[
             UPDATE `ash_vipdaily_joueurs` SET dernier_jour = ?, serie = ?, total = total - 1, boucliers = ?,
                 meilleure_serie = ?,
                 coffres_semaine = GREATEST(coffres_semaine - 1, 0), palier_semaine = GREATEST(palier_semaine - ?, 0)
             WHERE identifiant = ?
         ]], { ligne.dernier_jour, ligne.serie or 0, boucliersDepart, ligne.meilleure_serie or 0, palier, cle })
+    end
+
+    -- Second contrôle du Discord, après la réservation : deux comptes qui ouvrent au même instant ont tous
+    -- les deux passé le premier contrôle. Un seul garde son jour (le plus petit identifiant), l'autre est rendu.
+    if discord then
+        local autre = MySQL.single.await(
+            'SELECT identifiant FROM `ash_vipdaily_joueurs` WHERE discord = ? AND dernier_jour = ? AND identifiant < ? LIMIT 1',
+            { discord, aujourdhui, cle })
+        if autre then
+            rendreJour()
+            notifier(source, _L('deja_recupere_discord'), 'warning')
+            signalerTentative(source, ('coffre du jour ouvert au même instant avec ce Discord (%s) sur un autre compte (%s)'):format(discord, autre.identifiant), 'discord')
+            return false
+        end
+    end
+
+    local lot = { items = recompense.items, argent = recompense.argent and { compte = recompense.argent.compte, montant = montant } or nil }
+    local ok, donnes, manques = donnerRecompense(source, lot, 'ash_vipdaily : coffre du jour')
+    if not ok then
+        rendreJour()
         notifier(source, donnes == 'inventaire' and _L('inventaire_plein') or _L('remise_impossible'), 'error')
         return false
     end
 
-    if bouclierUtilise then notifier(source, _L('bouclier_utilise', serie), 'inform') end
-    notifier(source, _L('recupere', indexJour, table.concat(donnes, ', ')), 'success')
-    if #manques > 0 then
-        notifier(source, _L('items_manques', table.concat(manques, ', ')), 'warning')
+    -- La récompense est remise : une erreur dans la suite (messages, log, affichage) ne doit plus
+    -- faire croire au joueur que l'ouverture a échoué.
+    local okSuite, nouvelEtat = pcall(function()
+        if bouclierUtilise then notifier(source, _L('bouclier_utilise', serie), 'inform') end
+        notifier(source, _L('recupere', indexJour, table.concat(donnes, ', ')), 'success')
+        if #manques > 0 then
+            notifier(source, _L('items_manques', table.concat(manques, ', ')), 'warning')
+        end
+
+        logDiscord(_L('log_titre'), ('**%s** (%s, %s) — jour %d, série %d, rang %s ×%s, bonus ×%s\n%s%s'):format(
+            (joueur.prenom or '') .. ' ' .. (joueur.nom or ''), tostring(joueur.identifiant), cle, indexJour, serie, rang.nom, rang.mult, bonus,
+            table.concat(donnes, ', '),
+            #manques > 0 and ('\n⚠ Non remis : ' .. table.concat(manques, ', ')) or ''
+        ), #manques > 0 and 16753920 or 4054148)
+        debug(('%s a ouvert le coffre du jour %d (bonus ×%s)'):format(cle, indexJour, bonus))
+
+        -- Ligne telle qu'écrite ci-dessus (la semaine a été normalisée par ligneJoueur) : inutile de la relire
+        suivis[source] = true
+        local memeSemaine = ligne.semaine == semaine
+        return etat(source, joueur, cle, {
+            vip = true,
+            ligne = {
+                dernier_jour = aujourdhui, serie = serie, total = (ligne.total or 0) + 1,
+                meilleure_serie = math.max(ligne.meilleure_serie or 0, serie), boucliers = boucliersApres, cles = ligne.cles or 0,
+                semaine = semaine,
+                coffres_semaine = memeSemaine and (ligne.coffres_semaine or 0) + 1 or 1,
+                palier_semaine = memeSemaine and (ligne.palier_semaine or 0) + palier or palier,
+                temps_semaine = memeSemaine and (ligne.temps_semaine or 0) or 0,
+                defis_semaine = memeSemaine and (ligne.defis_semaine or 0) or 0,
+            },
+        })
+    end)
+    if not okSuite then
+        avertir(('coffre du jour remis à %s, mais la suite a échoué : %s'):format(cle, tostring(nouvelEtat)))
+        return false
     end
-
-    logDiscord(_L('log_titre'), ('**%s** (%s, %s) — jour %d, série %d, rang %s ×%s, bonus ×%s\n%s%s'):format(
-        joueur.prenom .. ' ' .. joueur.nom, joueur.identifiant, cle, indexJour, serie, rang.nom, rang.mult, bonus,
-        table.concat(donnes, ', '),
-        #manques > 0 and ('\n⚠ Non remis : ' .. table.concat(manques, ', ')) or ''
-    ), #manques > 0 and 16753920 or 4054148)
-    debug(('%s a ouvert le coffre du jour %d (bonus ×%s)'):format(cle, indexJour, bonus))
-
-    -- Ligne telle qu'écrite ci-dessus (la semaine a été normalisée par ligneJoueur) : inutile de la relire
-    suivis[source] = true
-    local memeSemaine = ligne.semaine == semaine
-    local nouvelEtat = etat(source, joueur, cle, {
-        vip = true,
-        ligne = {
-            dernier_jour = aujourdhui, serie = serie, total = (ligne.total or 0) + 1,
-            meilleure_serie = math.max(ligne.meilleure_serie or 0, serie), boucliers = boucliersApres, cles = ligne.cles or 0,
-            semaine = semaine,
-            coffres_semaine = memeSemaine and (ligne.coffres_semaine or 0) + 1 or 1,
-            palier_semaine = memeSemaine and (ligne.palier_semaine or 0) + palier or palier,
-            temps_semaine = memeSemaine and (ligne.temps_semaine or 0) or 0,
-            defis_semaine = memeSemaine and (ligne.defis_semaine or 0) or 0,
-        },
-    })
     nouvelEtat.revelation = {
         jour = indexJour,
         base = base,
         rang = { nom = rang.nom, mult = rang.mult },
         bonus = bonus,
         montant = montant,
+        -- Gain ramené à Config.MontantMax : l'interface le dit au lieu d'afficher un calcul qui ne tombe pas juste
+        plafonne = base > 0 and montant < math.floor(base * rang.mult * bonus / 100 + 1e-6) * 100,
         items = itemsAffichables(recompense.items),
         bouclierUtilise = bouclierUtilise,
     }
@@ -955,13 +995,19 @@ local function ouvrirCoffreLegendaire(source, joueur, cle)
         return false
     end
 
-    notifier(source, _L('legendaire_ouvert', table.concat(donnes, ', ')), 'success')
-    if #manques > 0 then
-        notifier(source, _L('items_manques', table.concat(manques, ', ')), 'warning')
+    -- Même protection que le coffre du jour : la récompense est remise, la suite ne doit plus annoncer un échec
+    local okSuite, nouvelEtat = pcall(function()
+        notifier(source, _L('legendaire_ouvert', table.concat(donnes, ', ')), 'success')
+        if #manques > 0 then
+            notifier(source, _L('items_manques', table.concat(manques, ', ')), 'warning')
+        end
+        logDiscord(_L('log_legendaire'), ('**%s** (%s)\n%s'):format((joueur.prenom or '') .. ' ' .. (joueur.nom or ''), cle, table.concat(donnes, ', ')), 16766720)
+        return etat(source, joueur, cle, { vip = true })
+    end)
+    if not okSuite then
+        avertir(('coffre légendaire remis à %s, mais la suite a échoué : %s'):format(cle, tostring(nouvelEtat)))
+        return false
     end
-    logDiscord(_L('log_legendaire'), ('**%s** (%s)\n%s'):format(joueur.prenom .. ' ' .. joueur.nom, cle, table.concat(donnes, ', ')), 16766720)
-
-    local nouvelEtat = etat(source, joueur, cle, { vip = true })
     nouvelEtat.revelationLegendaire = {
         montant = conf.argent and math.floor(conf.argent.montant or 0) or 0,
         items = itemsAffichables(conf.items),
@@ -1005,6 +1051,10 @@ lib.callback.register('ash_vipdaily:server:resume', function(source)
     local cle = cleCompte(source)
     if not joueur or not cle or not attendreBase() then return false end
     local vip = estVip(source) == true
+    -- Non VIP : rien à lire en base (le menu pause affiche seulement que le coffre est réservé aux VIP)
+    if not vip then
+        return { vip = false, disponible = false, dejaRecupere = false, serie = 0, secondes = secondesAvantReinit() }
+    end
     local ligne = ligneJoueur(source, cle, joueur.identifiant)
     local dejaRecupere = ligne.dernier_jour == jour(0)
     return {
@@ -1025,7 +1075,7 @@ lib.callback.register('ash_vipdaily:server:action', function(source, data)
     -- Actions acceptées ; le contenu des coffres est décidé ici, jamais par le client
     local action = type(data) == 'table' and ACTIONS[data.type]
     if not action then
-        signalerTentative(source, 'action inconnue envoyée au serveur')
+        signalerTentative(source, 'action inconnue envoyée au serveur', 'action')
         return false
     end
     if not configValide or not attendreBase() then
@@ -1037,7 +1087,7 @@ lib.callback.register('ash_vipdaily:server:action', function(source, data)
         notifier(source, _L('trop_loin'), 'error')
         -- Sans commande, le panneau ne s'ouvre qu'au PNJ et se ferme en s'éloignant : une demande de loin est anormale
         if not Config.Commande or Config.Commande == '' then
-            signalerTentative(source, ('ouverture de coffre demandée à %s m du PNJ'):format(distance and math.floor(distance) or '?'))
+            signalerTentative(source, ('ouverture de coffre demandée à %s m du PNJ'):format(distance and math.floor(distance) or '?'), 'distance')
         end
         return false
     end
@@ -1093,4 +1143,5 @@ AddEventHandler('playerDropped', function()
     derniereOuverture[source] = nil
     verrou[source] = nil
     cacheVip[source] = nil
+    dernierSignal[source] = nil
 end)

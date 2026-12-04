@@ -252,6 +252,7 @@
                 texte('coffre-surtitre', `Coffre ouvert · case ${revelation.jour}`);
                 texte('coffre-montant', revelation.montant ? `+ ${argent(revelation.montant)}` : 'Objets reçus');
                 let t = `Bonus surprise ×${virgule(revelation.bonus)} · ${argent(revelation.base)} × rang ${virgule(revelation.rang.mult)}`;
+                if (revelation.plafonne) t += ' (plafonné)';
                 if (revelation.bouclierUtilise) t += '. Un bouclier a sauvé ta série.';
                 texte('coffre-detail', t);
                 puces($('coffre-items'), revelation.items);
